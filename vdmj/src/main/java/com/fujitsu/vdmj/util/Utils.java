@@ -280,6 +280,13 @@ public class Utils
 	{
 		try
 		{
+			List<String> builtin = GetResource.readResource("vdmj.version");	// Native executables have no jar
+
+			if (!builtin.isEmpty())
+			{
+				return builtin.get(0);
+			}
+
 			String path = VDMJ.class.getName().replaceAll("\\.", "/");
 			URL url = VDMJ.class.getResource("/" + path + ".class");
 			
