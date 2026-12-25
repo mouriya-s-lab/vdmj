@@ -2,6 +2,8 @@ package com.fujitsu.vdmj.runtime;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +19,7 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.values.ContentIds;
 import com.fujitsu.vdmj.values.FieldMap;
 import com.fujitsu.vdmj.values.InvariantValue;
+import com.fujitsu.vdmj.values.NameValuePairList;
 import com.fujitsu.vdmj.values.RecordValue;
 import com.fujitsu.vdmj.values.Value;
 import com.fujitsu.vdmj.values.ValueList;
@@ -46,6 +49,268 @@ public final class EvalCache
 	private int settings = settings();
 	private Frame spare = null;
 	private TCNameToken[] names = null;
+	private boolean covering = false;
+
+	/** Evaluates one combination, given by an index into the choices of each quantifier. */
+	public interface Combination
+	{
+		void eval(int[] choice);
+	}
+
+	/** Totals over every combination, as if each had been evaluated. */
+	public static final class Coverage
+	{
+		public long count = 0;
+		public long flagged = 0;
+		public boolean undefined = false;
+	}
+
+	private static final class Uncoverable extends RuntimeException
+	{
+		private static final long serialVersionUID = 1L;
+
+		private Uncoverable()
+		{
+			super(null, null, false, false);
+		}
+	}
+
+	private final class Walk
+	{
+		private final List<List<NameValuePairList>> choices;
+		private final Combination combination;
+		private final Coverage coverage = new Coverage();
+		private final int[] quantifier;
+		private final int[] position;
+		private final Value[] fixed;
+		private final Map<Integer, int[]> ids = new HashMap<>();
+
+		private Walk(Context outer, List<List<NameValuePairList>> choices, Combination combination)
+		{
+			this.choices = choices;
+			this.combination = combination;
+			this.quantifier = new int[names.length];
+			this.position = new int[names.length];
+			this.fixed = new Value[names.length];
+
+			for (int r = 0; r < names.length; r++)
+			{
+				quantifier[r] = -1;
+
+				for (int q = 0; q < choices.size(); q++)
+				{
+					NameValuePairList pairs = choices.get(q).get(0);
+
+					for (int p = 0; p < pairs.size(); p++)
+					{
+						if (pairs.get(p).name.equals(names[r]))
+						{
+							if (quantifier[r] >= 0)
+							{
+								throw new Uncoverable();
+							}
+
+							quantifier[r] = q;
+							position[r] = p;
+						}
+					}
+				}
+
+				for (int other = 0; other < r; other++)
+				{
+					if (names[other].equals(names[r]))
+					{
+						throw new Uncoverable();
+					}
+				}
+
+				if (quantifier[r] < 0)
+				{
+					fixed[r] = outer.check(names[r]);
+				}
+			}
+		}
+
+		private int id(int code, int choice)
+		{
+			int r = code >> 8;
+
+			if (quantifier[r] < 0)
+			{
+				return id(fixed[r], code & 255);
+			}
+
+			int[] known = ids.get(code);
+
+			if (known == null)
+			{
+				known = new int[choices.get(quantifier[r]).size()];
+				ids.put(code, known);
+			}
+
+			if (known[choice] == 0)
+			{
+				NameValuePairList pairs = choices.get(quantifier[r]).get(choice);
+
+				if (pairs.size() <= position[r] || !pairs.get(position[r]).name.equals(names[r]))
+				{
+					throw new Uncoverable();
+				}
+
+				known[choice] = id(pairs.get(position[r]).value, code & 255);
+			}
+
+			return known[choice];
+		}
+
+		private int id(Value v, int part)
+		{
+			RecordValue rv = record(v);
+			int id = part == SHAPE ? (rv != null ? ContentIds.shape(v) : 1) :
+				part == 0 ? v.contentId() : rv.fieldmap.elementAt(part - 1).value.contentId();
+
+			if (id == ContentIds.NONE)
+			{
+				throw new Uncoverable();
+			}
+
+			return id;
+		}
+
+		private Object child(Node node, int id, int[][] sets)
+		{
+			Object child = node.get(id);
+
+			if (child == null)
+			{
+				int[] choice = new int[sets.length];
+
+				for (int q = 0; q < sets.length; q++)
+				{
+					choice[q] = sets[q][0];
+				}
+
+				combination.eval(choice);
+				child = node.get(id);
+
+				if (child == null)
+				{
+					throw new Uncoverable();
+				}
+			}
+
+			return child;
+		}
+
+		private void visit(Object at, int[][] sets)
+		{
+			while (at instanceof Node)
+			{
+				Node node = (Node)at;
+				int q = quantifier[node.code >> 8];
+				int first = id(node.code, q < 0 ? 0 : sets[q][0]);
+				int same = 1;
+
+				while (q >= 0 && same < sets[q].length && id(node.code, sets[q][same]) == first)
+				{
+					same++;
+				}
+
+				if (q < 0 || same == sets[q].length)
+				{
+					at = child(node, first, sets);
+					continue;
+				}
+
+				Map<Integer, int[]> groups = new LinkedHashMap<>();
+				Map<Integer, Integer> sizes = new HashMap<>();
+
+				for (int choice: sets[q])
+				{
+					int id = id(node.code, choice);
+					int size = sizes.getOrDefault(id, 0);
+					int[] group = groups.get(id);
+
+					if (group == null || size == group.length)
+					{
+						group = group == null ? new int[4] : Arrays.copyOf(group, 2 * size);
+						groups.put(id, group);
+					}
+
+					group[size] = choice;
+					sizes.put(id, size + 1);
+				}
+
+				for (Map.Entry<Integer, int[]> group: groups.entrySet())
+				{
+					int[][] part = sets.clone();
+					part[q] = Arrays.copyOf(group.getValue(), sizes.get(group.getKey()));
+					visit(child(node, group.getKey(), part), part);
+				}
+
+				return;
+			}
+
+			long count = 1;
+
+			for (int[] set: sets)
+			{
+				count *= set.length;
+			}
+
+			Entry entry = (Entry)at;
+			coverage.count += count;
+			coverage.flagged += entry.flag ? count : 0;
+			coverage.undefined |= entry.value.isUndefined();
+		}
+	}
+
+	/**
+	 * Evaluate enough combinations to know the result of all of them, or return null if
+	 * they have to be evaluated one by one. Every combination must open this cache.
+	 */
+	public Coverage cover(Context outer, List<List<NameValuePairList>> choices, Combination combination)
+	{
+		boolean was = covering;
+		covering = true;
+
+		try
+		{
+			int[][] sets = new int[choices.size()][];
+
+			for (int q = 0; q < sets.length; q++)
+			{
+				sets[q] = new int[choices.get(q).size()];
+
+				for (int i = 0; i < sets[q].length; i++)
+				{
+					sets[q][i] = i;
+				}
+			}
+
+			if (root == null)
+			{
+				combination.eval(new int[sets.length]);
+			}
+
+			if (root == null || names == null)
+			{
+				return null;
+			}
+
+			Walk walk = new Walk(outer, choices, combination);
+			walk.visit(root, sets);
+			return walk.coverage;
+		}
+		catch (Uncoverable e)
+		{
+			return null;
+		}
+		finally
+		{
+			covering = was;
+		}
+	}
 
 	private static final class Entry
 	{
@@ -494,7 +759,7 @@ public final class EvalCache
 
 	private Frame frame(boolean lazy)
 	{
-		if (calls >= TRIAL && (calls & TRIAL - 1) == 0 && (long)hits * MIN_YIELD < calls)
+		if (!covering && calls >= TRIAL && (calls & TRIAL - 1) == 0 && (long)hits * MIN_YIELD < calls)
 		{
 			useless = true;
 			root = null;
