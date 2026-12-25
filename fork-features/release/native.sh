@@ -13,7 +13,10 @@ rm -rf "$extra"
 mkdir -p "$config" "$(dirname "$out")"
 echo "$version" > "$extra/vdmj.version"
 python3 fork-features/release/reachability.py "$config/reachability-metadata.json" "$extra" "${roots[@]}"
-march=()
-[[ $(uname -m) != x86_64 ]] || march=(-march=compatibility)
-native-image --no-fallback -O3 ${march[@]+"${march[@]}"} --gc=serial --parallelism=4 -J-Xmx3g -H:+UnlockExperimentalVMOptions -H:+AddAllCharsets \
+case $(uname -sm) in
+  "Darwin arm64") portable=-H:NativeLinkerOption=-mmacosx-version-min=11.0 ;;
+  Linux*) portable=-march=compatibility ;;
+  *) echo "unsupported platform: $(uname -sm)" >&2; exit 1 ;;
+esac
+native-image --no-fallback -O3 --gc=serial --parallelism=4 -J-Xmx3g -H:+UnlockExperimentalVMOptions "$portable" -H:+AddAllCharsets \
   -cp "$(IFS=:; echo "$extra:${roots[*]}")" -o "$out" com.fujitsu.vdmj.plugins.VDMJ
