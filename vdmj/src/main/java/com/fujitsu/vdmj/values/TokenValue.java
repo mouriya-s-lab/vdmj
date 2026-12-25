@@ -44,6 +44,11 @@ public class TokenValue extends Value
 		this.value = exp.deref();
 	}
 
+	Value getToken()
+	{
+		return value;
+	}
+
 	@Override
 	public String toString()
 	{

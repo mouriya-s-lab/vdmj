@@ -52,6 +52,29 @@ abstract public class Value implements Comparable<Value>, Serializable, Formatta
 {
 	private static final long serialVersionUID = 1L;
 
+	private transient int contentId = 0;
+
+	/**
+	 * A number shared by all values with exactly the same content and types, or
+	 * ContentIds.NONE if this value can change or has no comparable content.
+	 */
+	public final int contentId()
+	{
+		if (contentId != 0)
+		{
+			return contentId;
+		}
+
+		int id = ContentIds.compute(this);
+
+		if (ContentIds.stable(this))
+		{
+			contentId = id;
+		}
+
+		return id;
+	}
+
 	@Override
 	abstract public String toString();
 

@@ -28,6 +28,7 @@ import com.fujitsu.vdmj.in.expressions.INExpression;
 import com.fujitsu.vdmj.in.expressions.visitors.INExpressionVisitor;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.values.Value;
 
 public class INAnnotatedExpression extends INExpression
@@ -60,6 +61,7 @@ public class INAnnotatedExpression extends INExpression
 	@Override
 	public Value eval(Context ctxt)
 	{
+		EvalCache.impure();
 		if (annotation.shouldBreak()) breakpoint.check(location, ctxt);
 		if (!INAnnotation.suspended) annotation.inBefore(base, ctxt);
 		Value rv = expression.eval(ctxt);

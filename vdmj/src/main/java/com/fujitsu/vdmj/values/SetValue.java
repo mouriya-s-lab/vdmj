@@ -188,13 +188,16 @@ public class SetValue extends Value
 
 			TCSetType setto = (TCSetType)to;
 			ValueSet ns = new ValueSet();
+			boolean unchanged = !values.isEmpty() && values.isSorted();
 
 			for (Value v: values)
 			{
-				ns.addUnsorted(v.convertValueTo(setto.setof, ctxt));
+				Value converted = v.convertValueTo(setto.setof, ctxt);
+				unchanged = unchanged && converted == v;
+				ns.addUnsorted(converted);
 			}
 
-			return new SetValue(ns, true);	// Re-sort, as new type's ord_T may be different
+			return unchanged ? this : new SetValue(ns, true);	// Re-sort, as new type's ord_T may be different
 		}
 		else
 		{

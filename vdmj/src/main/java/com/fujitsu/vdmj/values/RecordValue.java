@@ -28,6 +28,7 @@ import java.util.Iterator;
 
 import com.fujitsu.vdmj.Settings;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.Interpreter;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.tc.types.TCField;
@@ -119,6 +120,7 @@ public class RecordValue extends Value
 			fieldmap.add(f.tag, v.convertTo(f.type, ctxt), !f.equalityAbstraction);
 		}
 
+		EvalCache.composed(mapvalues, this);
 		checkInvariant(ctxt);
 	}
 

@@ -29,6 +29,7 @@ import com.fujitsu.vdmj.in.expressions.visitors.INExpressionVisitor;
 import com.fujitsu.vdmj.in.statements.INErrorCase;
 import com.fujitsu.vdmj.in.statements.INErrorCaseList;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ObjectContext;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
@@ -78,6 +79,8 @@ public class INPreOpExpression extends INExpression
     				{
     					ctxt.put(field.tagname, sigma.fieldmap.get(field.tag));
     				}
+
+    				EvalCache.expanded(sigma);
     			}
     			catch (ValueException e)
     			{

@@ -29,6 +29,7 @@ import com.fujitsu.vdmj.in.expressions.visitors.INExpressionVisitor;
 import com.fujitsu.vdmj.in.patterns.INIdentifierPattern;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.values.BooleanValue;
 import com.fujitsu.vdmj.values.FunctionValue;
@@ -64,6 +65,7 @@ public class INStateInitExpression extends INExpression
 			{
 				INIdentifierPattern argp = (INIdentifierPattern)state.initPattern;
 				RecordValue rv = (RecordValue)ctxt.lookup(argp.name);
+				EvalCache.variable(rv);
 				return invariant.eval(location, rv, ctxt);
 			}
 

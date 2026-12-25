@@ -100,7 +100,7 @@ public class INApplyExpression extends INExpression
 
          		for (INExpression arg: args)
         		{
-        			argvals.add(arg.eval(ctxt));
+        			argvals.add(INVariableExpression.evalPart(arg, ctxt));
         		}
 
            		FunctionValue fv = object.functionValue(ctxt);

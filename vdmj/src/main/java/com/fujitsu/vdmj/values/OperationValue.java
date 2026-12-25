@@ -49,6 +49,7 @@ import com.fujitsu.vdmj.lex.Token;
 import com.fujitsu.vdmj.messages.RTLogger;
 import com.fujitsu.vdmj.runtime.ClassContext;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ContextException;
 import com.fujitsu.vdmj.runtime.ExitException;
 import com.fujitsu.vdmj.runtime.ObjectContext;
@@ -251,6 +252,8 @@ public class OperationValue extends Value
 		LexLocation from, ValueList argValues, Context ctxt, boolean logreq)
 		throws ValueException
 	{
+		EvalCache.impure();
+
 		if (body == null)
 		{
 			abort(4066, "Cannot call implicit operation: " + name, ctxt);

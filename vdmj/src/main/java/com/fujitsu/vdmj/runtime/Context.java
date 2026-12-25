@@ -29,6 +29,8 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.fujitsu.vdmj.Settings;
+import com.fujitsu.vdmj.lex.Dialect;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.messages.ConsoleWriter;
 import com.fujitsu.vdmj.plugins.VDMJ;
@@ -199,7 +201,7 @@ public class Context extends HashMap<TCNameToken, Value>
 	{
 		Value rv = super.get(name);
 
-		if (rv == null)
+		if (rv == null && Settings.dialect != Dialect.VDM_SL)	// No overloading in SL
 		{
     		for (TCNameToken var: keySet())
     		{

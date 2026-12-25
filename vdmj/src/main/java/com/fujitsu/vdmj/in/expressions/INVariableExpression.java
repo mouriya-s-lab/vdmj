@@ -26,6 +26,7 @@ package com.fujitsu.vdmj.in.expressions;
 
 import com.fujitsu.vdmj.in.expressions.visitors.INExpressionVisitor;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.values.Value;
 
@@ -58,7 +59,25 @@ public class INVariableExpression extends INExpression
 	public Value eval(Context ctxt)
 	{
 		breakpoint.check(location, ctxt);
-		return ctxt.lookup(name);
+		Value v = ctxt.lookup(name);
+		EvalCache.variable(v);
+		return v;
+	}
+
+	/**
+	 * Evaluate for a caller that reports which parts of the value it reads.
+	 */
+	static Value evalPart(INExpression exp, Context ctxt)
+	{
+		if (exp.getClass() != INVariableExpression.class)
+		{
+			return exp.eval(ctxt);
+		}
+
+		exp.breakpoint.check(exp.location, ctxt);
+		Value v = ctxt.lookup(((INVariableExpression)exp).name);
+		EvalCache.peeked(v);
+		return v;
 	}
 
 	@Override

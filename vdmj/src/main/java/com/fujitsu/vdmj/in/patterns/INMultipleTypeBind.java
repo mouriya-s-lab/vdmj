@@ -31,6 +31,7 @@ import com.fujitsu.vdmj.in.types.visitors.INTypeSizeVisitor;
 import com.fujitsu.vdmj.messages.InternalException;
 import com.fujitsu.vdmj.runtime.Context;
 import com.fujitsu.vdmj.runtime.ContextException;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.visitors.TCParameterCollector;
@@ -69,6 +70,7 @@ public class INMultipleTypeBind extends INMultipleBind
 	{
 		if (setter != null && setter.hasOverride())
 		{
+			EvalCache.overridden();
 			return setter.getBindValues();
 		}
 		

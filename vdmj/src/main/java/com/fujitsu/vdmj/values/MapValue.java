@@ -140,12 +140,14 @@ public class MapValue extends Value
 
 			TCMapType mapto = to.getMap();
 			ValueMap nm = new ValueMap();
+			boolean unchanged = !values.isEmpty();
 
 			for (Value k: values.keySet())
 			{
 				Value v = values.get(k);
 				Value dom = k.convertValueTo(mapto.from, ctxt);
 				Value rng = v.convertValueTo(mapto.to, ctxt);
+				unchanged = unchanged && dom == k && rng == v;
 
 				Value old = nm.put(dom, rng);
 
@@ -155,7 +157,7 @@ public class MapValue extends Value
 				}
 			}
 
-			return new MapValue(nm);
+			return unchanged ? this : new MapValue(nm);
 		}
 		else
 		{

@@ -31,6 +31,7 @@ import com.fujitsu.vdmj.in.statements.INErrorCaseList;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.runtime.ClassContext;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ObjectContext;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
@@ -93,6 +94,9 @@ public class INPostOpExpression extends INExpression
     			{
     				ctxt.put(field.tagname.getOldName(), oldsigma.fieldmap.get(field.tag));
     			}
+
+    			EvalCache.expanded(sigma);
+    			EvalCache.expanded(oldsigma);
     		}
     		else if (ctxt instanceof ObjectContext)
     		{

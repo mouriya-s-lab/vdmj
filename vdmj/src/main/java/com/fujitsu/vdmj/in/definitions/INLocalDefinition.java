@@ -27,6 +27,7 @@ package com.fujitsu.vdmj.in.definitions;
 import com.fujitsu.vdmj.in.definitions.visitors.INDefinitionVisitor;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.types.TCParameterType;
 import com.fujitsu.vdmj.tc.types.TCType;
@@ -66,6 +67,7 @@ public class INLocalDefinition extends INDefinition
 	public NameValuePairList getNamedValues(Context ctxt)
 	{
 		NameValuePair nvp = new NameValuePair(name, ctxt.lookup(name));
+		EvalCache.variable(nvp.value);
 		return new NameValuePairList(nvp);
 	}
 

@@ -249,13 +249,16 @@ public class SeqValue extends Value
 
 			TCSeqType seqto = (TCSeqType)to;
 			ValueList nl = new ValueList();
+			boolean unchanged = !values.isEmpty();
 
 			for (Value v: values)
 			{
-				nl.add(v.convertValueTo(seqto.seqof, ctxt));
+				Value converted = v.convertValueTo(seqto.seqof, ctxt);
+				unchanged = unchanged && converted == v;
+				nl.add(converted);
 			}
 
-			return new SeqValue(nl);
+			return unchanged ? this : new SeqValue(nl);
 		}
 		else
 		{

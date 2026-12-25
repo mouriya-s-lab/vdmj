@@ -37,6 +37,7 @@ import com.fujitsu.vdmj.in.definitions.INClassDefinition;
 import com.fujitsu.vdmj.in.definitions.INExplicitFunctionDefinition;
 import com.fujitsu.vdmj.in.definitions.INImplicitFunctionDefinition;
 import com.fujitsu.vdmj.in.expressions.INExpression;
+import com.fujitsu.vdmj.in.expressions.INNotYetSpecifiedExpression;
 import com.fujitsu.vdmj.in.patterns.INPattern;
 import com.fujitsu.vdmj.in.patterns.INPatternList;
 import com.fujitsu.vdmj.in.patterns.INPatternListList;
@@ -44,6 +45,7 @@ import com.fujitsu.vdmj.in.types.INPatternListTypePair;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.runtime.ClassContext;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ContextException;
 import com.fujitsu.vdmj.runtime.ExceptionHandler;
 import com.fujitsu.vdmj.runtime.ObjectContext;
@@ -82,6 +84,9 @@ public class FunctionValue extends Value
 	private Set<Long> measuringThreads = null;
 	private Set<Long> callingThreads = null;
 	private boolean isMeasure = false;
+
+	private transient EvalCache cache = null;
+	private transient String title = null;
 
 	private ObjectValue self = null;
 	private boolean isStatic = false;
@@ -371,8 +376,63 @@ public class FunctionValue extends Value
 		}
 	}
 
+	private boolean isCacheable()
+	{
+		return body != null && !(body instanceof INNotYetSpecifiedExpression) && !uninstantiated &&
+			paramPatternList.size() == 1 && measure == null && !isMeasure && self == null &&
+			classdef == null && typeValues == null && freeVariables == null;
+	}
+
 	private Value eval(
 		LexLocation from, ValueList argValues, Context ctxt, Context sctxt) throws ValueException
+	{
+		if (!EvalCache.isEnabled())
+		{
+			return evaluate(from, argValues, ctxt, sctxt, null);
+		}
+
+		EvalCache.Frame frame = null;
+
+		if (isCacheable())
+		{
+			if (cache == null)
+			{
+				cache = new EvalCache();
+			}
+
+			frame = cache.open(argValues);
+		}
+
+		if (frame == null)
+		{
+			EvalCache.whole(argValues);
+			return evaluate(from, argValues, ctxt, sctxt, null);
+		}
+
+		Value known = frame.find();
+
+		if (known != null && (ctxt.prepost == 0 || known.boolValue(ctxt)))
+		{
+			frame.hit();
+			return known;
+		}
+
+		Value result = null;
+		frame.push();
+
+		try
+		{
+			result = evaluate(from, argValues, ctxt, sctxt, frame);
+			return result;
+		}
+		finally
+		{
+			frame.pop(result, false);
+		}
+	}
+
+	private Value evaluate(
+		LexLocation from, ValueList argValues, Context ctxt, Context sctxt, EvalCache.Frame frame) throws ValueException
 	{
 		if (body == null)
 		{
@@ -401,6 +461,7 @@ public class FunctionValue extends Value
 		Iterator<Value> valIter = argValues.iterator();
 		Iterator<TCType> typeIter = type.parameters.iterator();
 		NameValuePairMap args = new NameValuePairMap();
+		int index = 0;
 
 		for (INPattern p: paramPatterns)
 		{
@@ -412,6 +473,11 @@ public class FunctionValue extends Value
 			// So we can always check the types of the arguments here...
 
 			pv = pv.convertTo(typeIter.next(), ctxt);
+
+			if (frame != null)
+			{
+				frame.parameter(index++, p, pv);
+			}
 
 			try
 			{
@@ -536,10 +602,12 @@ public class FunctionValue extends Value
 				// Functions are executed atomically, so they can safely access arg object state
 				evalContext.threadState.setAtomic(true);
 				evalContext.threadState.setPure(true);
+				if (measure != null) EvalCache.measuring(true);
 				rv = body.eval(evalContext).convertTo(type.result, evalContext);
 			}
 			finally
 			{
+				if (measure != null) EvalCache.measuring(false);
 				evalContext.threadState.setAtomic(false);
 				evalContext.threadState.setPure(false);
 			}
@@ -850,8 +918,12 @@ public class FunctionValue extends Value
 
 	public String toTitle()
 	{
-		INPatternList paramPatterns = paramPatternList.get(0);
-		return name + Utils.listToString("(", paramPatterns, ", ", ")");
+		if (title == null)
+		{
+			title = name + Utils.listToString("(", paramPatternList.get(0), ", ", ")");
+		}
+
+		return title;
 	}
 
 	@Override

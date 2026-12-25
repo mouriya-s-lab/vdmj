@@ -26,6 +26,7 @@ package com.fujitsu.vdmj.in.expressions;
 
 import com.fujitsu.vdmj.in.expressions.visitors.INExpressionVisitor;
 import com.fujitsu.vdmj.runtime.Context;
+import com.fujitsu.vdmj.runtime.EvalCache;
 import com.fujitsu.vdmj.runtime.ExceptionHandler;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
@@ -77,7 +78,7 @@ public class INFieldExpression extends INExpression
 	
 	public Value evaluate(Context ctxt) throws ValueException
 	{
-		Value v = object.eval(ctxt);
+		Value v = INVariableExpression.evalPart(object, ctxt);
 		TCType objtype = null;
 		Value r = null;
 
@@ -93,6 +94,7 @@ public class INFieldExpression extends INExpression
 	   		objtype = rv.type;
 			FieldMap fields = rv.fieldmap;
      		r = fields.get(field.getName());
+     		EvalCache.field(rv, field.getName());
 		}
 
 		if (r == null)
