@@ -14,7 +14,7 @@
     <properties>
         <maven.build.timestamp.format>yyMMdd</maven.build.timestamp.format>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<minimumJava>11</minimumJava>
+		<minimumJava>25</minimumJava>
 
         <revision>4.8.0-SNAPSHOT</revision>
         <changelist></changelist>

@@ -65,10 +65,24 @@ public abstract class INPattern extends INNode
 	@Override
 	abstract public String toString();
 
+	private boolean marked = false;
+
 	/**
 	 * Get a name/value pair list for the pattern's variables.
 	 */
 	public NameValuePairList getNamedValues(Value expval, Context ctxt)	throws PatternMatchException
+	{
+		if (!marked)
+		{
+			markDuplicates();
+			marked = true;
+		}
+
+		List<NameValuePairList> all = getAllNamedValues(expval, ctxt);
+		return all.get(0);		// loose choice here!
+	}
+
+	private void markDuplicates()
 	{
 		List<INIdentifierPattern> ids = findIdentifiers();
 
@@ -92,9 +106,6 @@ public abstract class INPattern extends INNode
 				}
 			}
 		}
-
-		List<NameValuePairList> all = getAllNamedValues(expval, ctxt);
-		return all.get(0);		// loose choice here!
 	}
 	
 	/**

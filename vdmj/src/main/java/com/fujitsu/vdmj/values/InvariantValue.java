@@ -43,6 +43,7 @@ public class InvariantValue extends ReferenceValue
 	public final FunctionValue invariant;
 	public final FunctionValue equality;
 	public final FunctionValue ordering;
+	transient int shapeId = 0;
 	
 	public InvariantValue(TCNamedType type, Value value, Context ctxt)
 		throws ValueException
@@ -277,7 +278,8 @@ public class InvariantValue extends ReferenceValue
 		}
 		else
 		{
-			return super.hashCode();
+			int hash = keptHash();
+			return hash != 0 ? hash : keepHash(super.hashCode());
 		}
 	}
 

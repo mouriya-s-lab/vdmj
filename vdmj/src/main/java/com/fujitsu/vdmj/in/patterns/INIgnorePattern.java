@@ -25,7 +25,7 @@
 package com.fujitsu.vdmj.in.patterns;
 
 import java.util.List;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import com.fujitsu.vdmj.in.patterns.visitors.INPatternVisitor;
 import com.fujitsu.vdmj.lex.LexLocation;
@@ -57,7 +57,7 @@ public class INIgnorePattern extends INPattern
 	@Override
 	public List<NameValuePairList> getAllNamedValues(Value expval, Context ctxt)
 	{
-		List<NameValuePairList> result = new Vector<NameValuePairList>();
+		List<NameValuePairList> result = new ArrayList<NameValuePairList>(1);
 		result.add(new NameValuePairList());
 		return result;
 	}

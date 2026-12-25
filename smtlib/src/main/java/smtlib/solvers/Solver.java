@@ -151,7 +151,7 @@ abstract public class Solver implements VDMSolver
 		if (smtValue instanceof Bracket)
 		{
 			Bracket bracket = (Bracket) smtValue;
-			String first = bracket.firstElement().toString();
+			String first = bracket.getFirst().toString();
 
 			switch (first)
 			{

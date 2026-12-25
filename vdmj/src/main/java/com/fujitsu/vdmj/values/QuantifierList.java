@@ -24,13 +24,13 @@
 
 package com.fujitsu.vdmj.values;
 
-import java.util.Vector;
+import java.util.ArrayList;
 
 import com.fujitsu.vdmj.runtime.Context;
 import com.fujitsu.vdmj.runtime.PatternMatchException;
 
 
-public class QuantifierList extends Vector<Quantifier>
+public class QuantifierList extends ArrayList<Quantifier>
 {
 	private int count;
 	private int[] size;

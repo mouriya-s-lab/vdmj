@@ -24,7 +24,7 @@
 
 package com.fujitsu.vdmj.values;
 
-import java.util.Vector;
+import java.util.ArrayList;
 
 import com.fujitsu.vdmj.util.Utils;
 
@@ -32,7 +32,7 @@ import com.fujitsu.vdmj.util.Utils;
  * A sequential list of values.
  */
 
-public class ValueList extends Vector<Value>
+public class ValueList extends ArrayList<Value>
 {
 	public ValueList()
 	{
@@ -47,6 +47,7 @@ public class ValueList extends Vector<Value>
 
 	public ValueList(Value v)
 	{
+		super(1);
 		add(v);
 	}
 

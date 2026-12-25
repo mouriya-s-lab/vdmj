@@ -44,7 +44,7 @@ public class POLoopMeasureAnnotation extends POAnnotation
 	{
 		super(name, args);
 
-		this.expression = args.firstElement();
+		this.expression = args.getFirst();
 		this.measureName = measureName;
 	}
 

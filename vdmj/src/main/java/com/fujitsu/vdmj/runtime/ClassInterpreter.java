@@ -432,7 +432,7 @@ public class ClassInterpreter extends Interpreter
 	public INStatement findStatement(File file, int lineno)
 	{
 		INStatementList list = findStatements(file, lineno);
-		return (list == null || list.isEmpty()) ? null : list.firstElement();
+		return (list == null || list.isEmpty()) ? null : list.getFirst();
 	}
 
 	@Override
@@ -445,7 +445,7 @@ public class ClassInterpreter extends Interpreter
 	public INExpression findExpression(File file, int lineno)
 	{
 		INExpressionList list = findExpressions(file, lineno);
-		return (list == null || list.isEmpty()) ? null : list.firstElement();
+		return (list == null || list.isEmpty()) ? null : list.getFirst();
 	}
 
 	@Override

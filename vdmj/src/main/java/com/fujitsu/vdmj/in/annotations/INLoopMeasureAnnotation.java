@@ -55,7 +55,7 @@ public class INLoopMeasureAnnotation extends INAnnotation
 
 	public void before(Context ctxt)
 	{
-		Value startValue = args.firstElement().eval(ctxt).deref();
+		Value startValue = args.getFirst().eval(ctxt).deref();
 		ctxt.put(measureName, startValue);
 	}
 
@@ -66,7 +66,7 @@ public class INLoopMeasureAnnotation extends INAnnotation
 
 		try
 		{
-			Value currentValue = args.firstElement().eval(ctxt).deref();	// UpdatableValue
+			Value currentValue = args.getFirst().eval(ctxt).deref();	// UpdatableValue
 			long current = currentValue.natValue(ctxt);
 
 			Value previousValue = ctxt.check(measureName);
@@ -101,7 +101,7 @@ public class INLoopMeasureAnnotation extends INAnnotation
 			if (wstmt.statement instanceof INSimpleBlockStatement)
 			{
 				INSimpleBlockStatement block = (INSimpleBlockStatement)wstmt.statement;
-				return block.statements.lastElement().location;
+				return block.statements.getLast().location;
 			}
 			else
 			{

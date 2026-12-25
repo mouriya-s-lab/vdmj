@@ -26,7 +26,7 @@ package com.fujitsu.vdmj.in.patterns;
 
 import java.util.Iterator;
 import java.util.List;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import com.fujitsu.vdmj.in.patterns.visitors.INPatternVisitor;
 import com.fujitsu.vdmj.runtime.Context;
@@ -94,8 +94,8 @@ public class INRecordPattern extends INPattern
 		}
 
 		Iterator<FieldValue> iter = fields.iterator();
-		List<List<NameValuePairList>> nvplists = new Vector<List<NameValuePairList>>();
 		int psize = plist.size();
+		List<List<NameValuePairList>> nvplists = new ArrayList<List<NameValuePairList>>(psize);
 		int[] counts = new int[psize];
 		int i = 0;
 
@@ -107,7 +107,7 @@ public class INRecordPattern extends INPattern
 		}
 
 		Selector permutor = new Selector(counts);
-		List<NameValuePairList> finalResults = new Vector<NameValuePairList>();
+		List<NameValuePairList> finalResults = new ArrayList<NameValuePairList>(1);
 
 		if (plist.isEmpty())
 		{

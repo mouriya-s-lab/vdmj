@@ -82,7 +82,7 @@ public class DefinitionExpander
 	public void expandFunction(TCExplicitFunctionDefinition exfn)
 	{
 		expandFunction(exfn.name,
-			exfn.paramPatternList.firstElement(),
+			exfn.paramPatternList.getFirst(),
 			exfn.type,
 			exfn.body);
 
@@ -91,7 +91,7 @@ public class DefinitionExpander
 			TCExplicitFunctionDefinition pdef = exfn.predef;
 
 			expandFunction(pdef.name,
-				pdef.paramPatternList.firstElement(),
+				pdef.paramPatternList.getFirst(),
 				pdef.type,
 				pdef.body);
 		}
@@ -101,7 +101,7 @@ public class DefinitionExpander
 			TCExplicitFunctionDefinition pdef = exfn.postdef;
 
 			expandFunction(pdef.name,
-				pdef.paramPatternList.firstElement(),
+				pdef.paramPatternList.getFirst(),
 				pdef.type,
 				pdef.body);
 		}
@@ -111,7 +111,7 @@ public class DefinitionExpander
 			TCExplicitFunctionDefinition mdef = exfn.measureDef;
 
 			expandFunction(mdef.name,
-				mdef.paramPatternList.firstElement(),
+				mdef.paramPatternList.getFirst(),
 				mdef.type,
 				mdef.body);
 		}
@@ -122,7 +122,7 @@ public class DefinitionExpander
 		if (imfn.body != null)
 		{
 			expandFunction(imfn.name,
-				imfn.getParamPatternList().firstElement(),
+				imfn.getParamPatternList().getFirst(),
 				imfn.type,
 				imfn.body);
 		}
@@ -132,7 +132,7 @@ public class DefinitionExpander
 			TCExplicitFunctionDefinition pdef = imfn.predef;
 
 			expandFunction(pdef.name,
-				pdef.paramPatternList.firstElement(),
+				pdef.paramPatternList.getFirst(),
 				pdef.type,
 				pdef.body);
 		}
@@ -142,7 +142,7 @@ public class DefinitionExpander
 			TCExplicitFunctionDefinition pdef = imfn.postdef;
 
 			expandFunction(pdef.name,
-				pdef.paramPatternList.firstElement(),
+				pdef.paramPatternList.getFirst(),
 				pdef.type,
 				pdef.body);
 		}
@@ -152,7 +152,7 @@ public class DefinitionExpander
 			TCExplicitFunctionDefinition mdef = imfn.measureDef;
 
 			expandFunction(mdef.name,
-				mdef.paramPatternList.firstElement(),
+				mdef.paramPatternList.getFirst(),
 				mdef.type,
 				mdef.body);
 		}

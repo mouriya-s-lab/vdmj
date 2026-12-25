@@ -154,7 +154,8 @@ public class SetValue extends Value
 	@Override
 	public int hashCode()
 	{
-		return values.hashCode();
+		int hash = keptHash();
+		return hash != 0 ? hash : keepHash(values.hashCode());
 	}
 
 	public ValueList permutedSets()
@@ -187,17 +188,31 @@ public class SetValue extends Value
 			}
 
 			TCSetType setto = (TCSetType)to;
-			ValueSet ns = new ValueSet();
-			boolean unchanged = !values.isEmpty() && values.isSorted();
+			int size = values.size();
+			ValueSet ns = size == 0 || !values.isSorted() ? new ValueSet(size) : null;
 
-			for (Value v: values)
+			for (int i = 0; i < size; i++)
 			{
+				Value v = values.get(i);
 				Value converted = v.convertValueTo(setto.setof, ctxt);
-				unchanged = unchanged && converted == v;
-				ns.addUnsorted(converted);
+
+				if (ns == null && converted != v)
+				{
+					ns = new ValueSet(size);
+
+					for (int j = 0; j < i; j++)
+					{
+						ns.addUnsorted(values.get(j));
+					}
+				}
+
+				if (ns != null)
+				{
+					ns.addUnsorted(converted);
+				}
 			}
 
-			return unchanged ? this : new SetValue(ns, true);	// Re-sort, as new type's ord_T may be different
+			return ns == null ? this : new SetValue(ns, true);	// Re-sort, as new type's ord_T may be different
 		}
 		else
 		{

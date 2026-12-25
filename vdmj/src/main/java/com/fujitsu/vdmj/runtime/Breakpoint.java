@@ -71,7 +71,7 @@ public class Breakpoint implements Serializable
 	/**
 	 * Set true by an external cancel or pause action. Note that this is
 	 * volatile, to enable the variable to be set by one thread and tested
-	 * by another (though the methods use synchronized too).
+	 * by another.
 	 */
 	private static volatile int execInterrupt = 0;
 	public static final int NONE = 0;
@@ -174,12 +174,12 @@ public class Breakpoint implements Serializable
 		hits = 0;
 	}
 
-	public static synchronized void setExecInterrupt(int level)
+	public static void setExecInterrupt(int level)
 	{
 		execInterrupt = level;
 	}
 	
-	public static synchronized int execInterruptLevel()	// Needs sync for Java 11
+	public static int execInterruptLevel()
 	{
 		return execInterrupt;
 	}

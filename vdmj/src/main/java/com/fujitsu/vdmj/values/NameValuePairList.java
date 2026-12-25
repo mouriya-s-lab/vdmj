@@ -24,11 +24,11 @@
 
 package com.fujitsu.vdmj.values;
 
-import java.util.Vector;
+import java.util.ArrayList;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.util.Utils;
 
-public class NameValuePairList extends Vector<NameValuePair>
+public class NameValuePairList extends ArrayList<NameValuePair>
 {
 	public NameValuePairList()
 	{
@@ -37,6 +37,7 @@ public class NameValuePairList extends Vector<NameValuePair>
 
 	public NameValuePairList(NameValuePair nv)
 	{
+		super(1);
 		add(nv);
 	}
 

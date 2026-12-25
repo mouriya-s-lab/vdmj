@@ -24,10 +24,10 @@
 
 package com.fujitsu.vdmj.mapper;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
 
-abstract public class MappedList<FROM extends Mappable, TO extends Mappable> extends Vector<TO> implements Mappable
+abstract public class MappedList<FROM extends Mappable, TO extends Mappable> extends ArrayList<TO> implements Mappable
 {
 	private static final long serialVersionUID = 1L;
 

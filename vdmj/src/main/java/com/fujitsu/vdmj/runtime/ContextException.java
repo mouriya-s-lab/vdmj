@@ -38,7 +38,7 @@ public class ContextException extends RuntimeException
 
 	public ContextException(int number, String msg, LexLocation location, Context ctxt)
 	{
-		super("Error " + number + ": " + msg + " " + location);
+		super(null, null, false, false);		// No stack traces
 		this.location = location;
 		this.number = number;
 		this.rawMessage = msg;
@@ -48,6 +48,12 @@ public class ContextException extends RuntimeException
 	public ContextException(ValueException ve, LexLocation location)
 	{
 		this(ve.number, ve.getMessage(), location, ve.ctxt);
+	}
+
+	@Override
+	public String getMessage()
+	{
+		return "Error " + number + ": " + rawMessage + " " + location;
 	}
 
 	@Override

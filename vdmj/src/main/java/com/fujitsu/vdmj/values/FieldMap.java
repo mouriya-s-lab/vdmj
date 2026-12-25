@@ -24,18 +24,23 @@
 
 package com.fujitsu.vdmj.values;
 
+import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.Vector;
 
 /**
  * A class to hold the name/Value list of fields in a record.
  */
 
-public class FieldMap extends Vector<FieldValue>
+public class FieldMap extends ArrayList<FieldValue>
 {
 	public FieldMap()
 	{
 		super();
+	}
+
+	public FieldMap(int size)
+	{
+		super(size);
 	}
 
 	public FieldMap(FieldMap from)
@@ -59,8 +64,10 @@ public class FieldMap extends Vector<FieldValue>
 
 	public boolean add(String k, Value v, boolean comp)
 	{
-		for (FieldValue fv: this)
+		for (int i = 0; i < size(); i++)
 		{
+			FieldValue fv = get(i);
+
 			if (fv.name.equals(k))
 			{
 				remove(fv);
@@ -74,8 +81,10 @@ public class FieldMap extends Vector<FieldValue>
 
 	public Value get(String key)
 	{
-		for (FieldValue fv: this)
+		for (int i = 0; i < size(); i++)
 		{
+			FieldValue fv = get(i);
+
 			if (fv.name.equals(key))
 			{
 				return fv.value;
@@ -114,8 +123,10 @@ public class FieldMap extends Vector<FieldValue>
 	{
 		int hash = 0;
 
-		for (FieldValue fv: this)
+		for (int i = 0; i < size(); i++)
 		{
+			FieldValue fv = get(i);
+
 			if (fv.comparable)
 			{
 				hash += fv.value.hashCode();

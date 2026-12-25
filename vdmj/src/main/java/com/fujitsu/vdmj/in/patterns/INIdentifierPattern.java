@@ -25,7 +25,7 @@
 package com.fujitsu.vdmj.in.patterns;
 
 import java.util.List;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import com.fujitsu.vdmj.in.patterns.visitors.INPatternVisitor;
 import com.fujitsu.vdmj.runtime.Context;
@@ -61,10 +61,8 @@ public class INIdentifierPattern extends INPattern
 	@Override
 	public List<NameValuePairList> getAllNamedValues(Value expval, Context ctxt)
 	{
-		List<NameValuePairList> result = new Vector<NameValuePairList>();
-		NameValuePairList list = new NameValuePairList();
-		list.add(new NameValuePair(name, expval));
-		result.add(list);
+		List<NameValuePairList> result = new ArrayList<NameValuePairList>(1);
+		result.add(new NameValuePairList(new NameValuePair(name, expval)));
 		return result;
 	}
 

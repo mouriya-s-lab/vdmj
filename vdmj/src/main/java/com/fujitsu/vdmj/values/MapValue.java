@@ -24,6 +24,9 @@
 
 package com.fujitsu.vdmj.values;
 
+import java.util.Iterator;
+import java.util.Map;
+
 import com.fujitsu.vdmj.runtime.Context;
 import com.fujitsu.vdmj.runtime.ValueException;
 import com.fujitsu.vdmj.tc.types.TCInMapType;
@@ -119,7 +122,8 @@ public class MapValue extends Value
 	@Override
 	public int hashCode()
 	{
-		return values.hashCode();
+		int hash = keptHash();
+		return hash != 0 ? hash : keepHash(values.hashCode());
 	}
 
 	@Override
@@ -139,15 +143,33 @@ public class MapValue extends Value
 			}
 
 			TCMapType mapto = to.getMap();
-			ValueMap nm = new ValueMap();
-			boolean unchanged = !values.isEmpty();
+			ValueMap nm = values.isEmpty() ? new ValueMap() : null;
+			int unchanged = 0;
 
-			for (Value k: values.keySet())
+			for (Map.Entry<Value, Value> entry: values.entrySet())
 			{
-				Value v = values.get(k);
+				Value k = entry.getKey();
+				Value v = entry.getValue();
 				Value dom = k.convertValueTo(mapto.from, ctxt);
 				Value rng = v.convertValueTo(mapto.to, ctxt);
-				unchanged = unchanged && dom == k && rng == v;
+
+				if (nm == null)
+				{
+					if (dom == k && rng == v)
+					{
+						unchanged++;
+						continue;
+					}
+
+					nm = new ValueMap();
+					Iterator<Map.Entry<Value, Value>> before = values.entrySet().iterator();
+
+					for (int i = 0; i < unchanged; i++)
+					{
+						Map.Entry<Value, Value> same = before.next();
+						nm.put(same.getKey(), same.getValue());
+					}
+				}
 
 				Value old = nm.put(dom, rng);
 
@@ -157,7 +179,7 @@ public class MapValue extends Value
 				}
 			}
 
-			return unchanged ? this : new MapValue(nm);
+			return nm == null ? this : new MapValue(nm);
 		}
 		else
 		{

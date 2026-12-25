@@ -98,9 +98,9 @@ public class DependencyOrder
 	public void moduleOrder(TCModuleList moduleList)
     {
 		if (moduleList.size() == 1 &&
-			moduleList.firstElement().name.getName().equals("DEFAULT"))
+			moduleList.getFirst().name.getName().equals("DEFAULT"))
 		{
-			definitionOrder(moduleList.firstElement().defs);
+			definitionOrder(moduleList.getFirst().defs);
 
 			for (String dname: nameToFile.keySet())
 			{

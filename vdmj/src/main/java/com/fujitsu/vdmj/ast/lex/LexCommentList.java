@@ -49,7 +49,7 @@ public class LexCommentList extends Vector<LexComment>
 		
 		if (size() > 0 && Properties.parser_merge_comments)
 		{
-			LexComment previous = this.lastElement();
+			LexComment previous = this.getLast();
 			
 			/**
 			 * We merge this comment into the previous one if neither is a block comment,

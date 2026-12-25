@@ -103,14 +103,26 @@ public final class ContentIds
 		if (v.getClass() == RecordValue.class)
 		{
 			RecordValue rv = (RecordValue)v;
-			return id(tag(rv.type), rv.equality == null ? 0 : 1);
+
+			if (rv.shapeId == 0)
+			{
+				rv.shapeId = id(tag(rv.type), rv.equality == null ? 0 : 1);
+			}
+
+			return rv.shapeId;
 		}
 
 		if (v.getClass() == InvariantValue.class)
 		{
 			InvariantValue iv = (InvariantValue)v;
-			int inner = shape(iv.getValue());
-			return inner == NONE ? NONE : id(tag(iv.type), inner);
+
+			if (iv.shapeId == 0)
+			{
+				int inner = shape(iv.getValue());
+				iv.shapeId = inner == NONE ? NONE : id(tag(iv.type), inner);
+			}
+
+			return iv.shapeId;
 		}
 
 		return NONE;
@@ -191,7 +203,7 @@ public final class ContentIds
 
 		for (int i = 0; i < size; i++)
 		{
-			if ((parts[i] = rv.fieldmap.elementAt(i).value.contentId()) == NONE)
+			if ((parts[i] = rv.fieldmap.get(i).value.contentId()) == NONE)
 			{
 				return NONE;
 			}

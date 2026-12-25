@@ -786,7 +786,7 @@ public class ExpressionToSMTPair extends TCExpressionVisitor<SMTPair, Environmen
 		}
 		else if (node.members.size() == 1)
 		{
-			SMTPair first = node.members.firstElement().apply(this, env);
+			SMTPair first = node.members.getFirst().apply(this, env);
 			return new SMTPair(new Expression("seq.unit", first.value), first.deltas);
 		}
 		else

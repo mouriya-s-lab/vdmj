@@ -25,7 +25,7 @@
 package com.fujitsu.vdmj.in.patterns.visitors;
 
 import java.util.List;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import com.fujitsu.vdmj.in.patterns.INIdentifierPattern;
 import com.fujitsu.vdmj.in.patterns.INPattern;
@@ -40,7 +40,7 @@ public class INFindIdentifiersVisitor extends INLeafPatternVisitor<INIdentifierP
 	@Override
 	protected List<INIdentifierPattern> newCollection()
 	{
-		return new Vector<INIdentifierPattern>();
+		return new ArrayList<INIdentifierPattern>();
 	}
 
 	@Override

@@ -148,7 +148,7 @@ public class FuncPostConditionObligation extends ProofObligation
 			if (addResult != null && i == size - 1)
 			{
 				POExpressionList exps = pl.getMatchingExpressionList();
-				exps.removeElementAt(exps.size() - 1);
+				exps.remove(exps.size() - 1);
 				
 				if (!exps.isEmpty())
 				{

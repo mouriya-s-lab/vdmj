@@ -89,7 +89,8 @@ public class TokenValue extends Value
 	@Override
 	public int hashCode()
 	{
-		return value.hashCode();
+		int hash = keptHash();
+		return hash != 0 ? hash : keepHash(value.hashCode());
 	}
 
 	@Override

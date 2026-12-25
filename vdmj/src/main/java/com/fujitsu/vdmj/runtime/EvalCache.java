@@ -167,7 +167,7 @@ public final class EvalCache
 		{
 			RecordValue rv = record(v);
 			int id = part == SHAPE ? (rv != null ? ContentIds.shape(v) : 1) :
-				part == 0 ? v.contentId() : rv.fieldmap.elementAt(part - 1).value.contentId();
+				part == 0 ? v.contentId() : rv.fieldmap.get(part - 1).value.contentId();
 
 			if (id == ContentIds.NONE)
 			{
@@ -457,7 +457,7 @@ public final class EvalCache
 				return records[r] != null ? ContentIds.shape(roots[r]) : lazy ? 1 : roots[r].contentId();
 			}
 
-			return part == 0 ? roots[r].contentId() : records[r].fieldmap.elementAt(part - 1).value.contentId();
+			return part == 0 ? roots[r].contentId() : records[r].fieldmap.get(part - 1).value.contentId();
 		}
 
 		public Value find()
@@ -698,7 +698,7 @@ public final class EvalCache
 			{
 				if (fields.get(i) instanceof INIdentifierPattern)
 				{
-					bind(rv.fieldmap.elementAt(i).value, index << 8 | i + 1);
+					bind(rv.fieldmap.get(i).value, index << 8 | i + 1);
 				}
 			}
 		}
@@ -932,7 +932,7 @@ public final class EvalCache
 		{
 			for (int i = 0; i < rv.fieldmap.size(); i++)
 			{
-				if (rv.fieldmap.elementAt(i).name.equals(name))
+				if (rv.fieldmap.get(i).name.equals(name))
 				{
 					top.field(rv, i);
 					return;
@@ -949,7 +949,7 @@ public final class EvalCache
 			{
 				for (int code: top.codes(rv, i))
 				{
-					top.bind(rv.fieldmap.elementAt(i).value, code);
+					top.bind(rv.fieldmap.get(i).value, code);
 				}
 			}
 		}

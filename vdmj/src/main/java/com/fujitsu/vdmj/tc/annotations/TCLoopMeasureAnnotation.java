@@ -90,7 +90,7 @@ public class TCLoopMeasureAnnotation extends TCAnnotation
 		}
 		else
 		{
-			TCType type = args.firstElement().typeCheck(env, null, scope, null);
+			TCType type = args.getFirst().typeCheck(env, null, scope, null);
 
 			if (type.isNumeric(type.location))
 			{

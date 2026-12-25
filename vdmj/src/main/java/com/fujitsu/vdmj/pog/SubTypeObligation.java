@@ -686,7 +686,7 @@ public class SubTypeObligation extends ProofObligation
 		
 		for (POContextStack choice: ctxt.getAlternatives(false))	// Note, include the returns
 		{
-			POContext last = choice.lastElement();
+			POContext last = choice.getLast();
 			
 			if (last instanceof POReturnContext)
 			{

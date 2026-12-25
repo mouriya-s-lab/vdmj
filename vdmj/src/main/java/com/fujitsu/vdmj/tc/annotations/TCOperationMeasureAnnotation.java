@@ -112,7 +112,7 @@ public class TCOperationMeasureAnnotation extends TCAnnotation
 				params = new FlatEnvironment(defs, env);
 			}
 
-			type = args.firstElement().typeCheck(params, null, scope, null);
+			type = args.getFirst().typeCheck(params, null, scope, null);
 
 			if (!type.isNumeric(name.getLocation()))
 			{

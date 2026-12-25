@@ -26,6 +26,8 @@ package com.fujitsu.vdmj.runtime;
 
 import java.io.Serializable;
 
+import com.fujitsu.vdmj.Settings;
+import com.fujitsu.vdmj.lex.Dialect;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.scheduler.SchedulableThread;
 import com.fujitsu.vdmj.values.CPUValue;
@@ -89,15 +91,23 @@ public class ThreadState implements Serializable
 		}
 	}
 
-	public synchronized void setAtomic(boolean atomic)
+	public void setAtomic(boolean atomic)
 	{
-		if (atomic)
+		if (Settings.dialect == Dialect.VDM_SL)
 		{
-			this.atomic++;
+			return;		// SL threads are never rescheduled
 		}
-		else
+
+		synchronized (this)
 		{
-			this.atomic--;
+			if (atomic)
+			{
+				this.atomic++;
+			}
+			else
+			{
+				this.atomic--;
+			}
 		}
 	}
 

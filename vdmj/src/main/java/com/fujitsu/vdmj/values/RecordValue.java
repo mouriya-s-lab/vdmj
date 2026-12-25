@@ -45,12 +45,13 @@ public class RecordValue extends Value
 	public final FunctionValue invariant;
 	public final FunctionValue equality;
 	public final FunctionValue ordering;
+	transient int shapeId = 0;
 	
 	// mk_ expressions
 	public RecordValue(TCRecordType type, ValueList values, Context ctxt) throws ValueException
 	{
 		this.type = type;
-		this.fieldmap = new FieldMap();
+		this.fieldmap = new FieldMap(type.fields.size());
 		this.invariant = type.getInvariant(ctxt);
 		this.equality = type.getEquality(ctxt);
 		this.ordering = type.getOrder(ctxt);
@@ -95,7 +96,7 @@ public class RecordValue extends Value
 		throws ValueException
 	{
 		this.type = type;
-		this.fieldmap = new FieldMap();
+		this.fieldmap = new FieldMap(type.fields.size());
 		this.invariant = type.getInvariant(ctxt);
 		this.equality = type.getEquality(ctxt);
 		this.ordering = type.getOrder(ctxt);
@@ -416,7 +417,8 @@ public class RecordValue extends Value
 	@Override
 	public int hashCode()
 	{
-		return type.name.hashCode() + fieldmap.hashCode();
+		int hash = keptHash();
+		return hash != 0 ? hash : keepHash(type.name.hashCode() + fieldmap.hashCode());
 	}
 
 	@Override

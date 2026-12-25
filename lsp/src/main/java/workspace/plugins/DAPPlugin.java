@@ -589,7 +589,7 @@ public class DAPPlugin extends AnalysisPlugin
 				
 				if (!list.isEmpty())
 				{
-					INDefinition d = list.elementAt(0);
+					INDefinition d = list.get(0);
 					
 					if (d instanceof INExplicitFunctionDefinition)
 					{

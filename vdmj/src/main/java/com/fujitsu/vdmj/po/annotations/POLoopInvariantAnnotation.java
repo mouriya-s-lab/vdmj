@@ -39,6 +39,6 @@ public class POLoopInvariantAnnotation extends POAnnotation
 	{
 		super(name, args);
 		this.hasLoopVars = hasLoopVars;
-		this.expression = args.firstElement();
+		this.expression = args.getFirst();
 	}
 }

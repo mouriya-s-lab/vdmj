@@ -53,6 +53,7 @@ abstract public class Value implements Comparable<Value>, Serializable, Formatta
 	private static final long serialVersionUID = 1L;
 
 	private transient int contentId = 0;
+	private transient int contentHash = 0;
 
 	/**
 	 * A number shared by all values with exactly the same content and types, or
@@ -73,6 +74,23 @@ abstract public class Value implements Comparable<Value>, Serializable, Formatta
 		}
 
 		return id;
+	}
+
+	/** The hash kept by keepHash, or 0. */
+	protected final int keptHash()
+	{
+		return contentHash;
+	}
+
+	/** Keep a hash for later, if this value is known to have content that cannot change. */
+	protected final int keepHash(int hash)
+	{
+		if (contentId > 0)
+		{
+			contentHash = hash;
+		}
+
+		return hash;
 	}
 
 	@Override
@@ -217,7 +235,7 @@ abstract public class Value implements Comparable<Value>, Serializable, Formatta
 	 */
 	public Value convertValueTo(TCType to, Context ctxt) throws ValueException
 	{
-		return convertValueTo(to, ctxt, new TCTypeSet());
+		return convertValueTo(to, ctxt, null);
 	}
 
 	protected Value convertValueTo(TCType to, Context ctxt, TCTypeSet done) throws ValueException
@@ -226,6 +244,11 @@ abstract public class Value implements Comparable<Value>, Serializable, Formatta
 		{
 			TCUnionType uto = (TCUnionType)to;
 			Value matched = null;
+
+			if (done == null)
+			{
+				done = new TCTypeSet();
+			}
 
 			for (TCType ut: uto.types)
 			{

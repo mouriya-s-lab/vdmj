@@ -83,7 +83,7 @@ public class TCLoopAnnotations implements Mappable
 			
 			for (TCLoopInvariantAnnotation inv: invariants)
 			{
-				TCExpression exp = inv.args.firstElement();
+				TCExpression exp = inv.args.getFirst();
 				TCType itype = exp.typeCheck(env, null, NameScope.GHOSTSNAMESANDSTATE, null);
 				
 				if (!(itype instanceof TCBooleanType))

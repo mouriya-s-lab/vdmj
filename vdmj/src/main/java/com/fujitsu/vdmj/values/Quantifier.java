@@ -24,8 +24,8 @@
 
 package com.fujitsu.vdmj.values;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
 
 import com.fujitsu.vdmj.in.patterns.INPattern;
 import com.fujitsu.vdmj.runtime.Context;
@@ -41,14 +41,14 @@ public class Quantifier
 	{
 		this.pattern = pattern;
 		this.values = values;
-		this.nvlist = new Vector<NameValuePairList>(values.size());
+		this.nvlist = new ArrayList<NameValuePairList>(values.size());
 	}
 
 	public Quantifier(INPattern pattern)
 	{
 		this.pattern = pattern;
 		this.values = null;
-		this.nvlist = new Vector<NameValuePairList>(1);
+		this.nvlist = new ArrayList<NameValuePairList>(1);
 	}
 
 	public int size(Context ctxt, boolean allPossibilities)

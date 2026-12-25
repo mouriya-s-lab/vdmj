@@ -224,7 +224,8 @@ public class SeqValue extends Value
 	@Override
 	public int hashCode()
 	{
-		return values.hashCode();
+		int hash = keptHash();
+		return hash != 0 ? hash : keepHash(values.hashCode());
 	}
 
 	@Override
@@ -248,17 +249,27 @@ public class SeqValue extends Value
 			}
 
 			TCSeqType seqto = (TCSeqType)to;
-			ValueList nl = new ValueList();
-			boolean unchanged = !values.isEmpty();
+			int size = values.size();
+			ValueList nl = size == 0 ? new ValueList() : null;
 
-			for (Value v: values)
+			for (int i = 0; i < size; i++)
 			{
+				Value v = values.get(i);
 				Value converted = v.convertValueTo(seqto.seqof, ctxt);
-				unchanged = unchanged && converted == v;
-				nl.add(converted);
+
+				if (nl == null && converted != v)
+				{
+					nl = new ValueList(size);
+					nl.addAll(values.subList(0, i));
+				}
+
+				if (nl != null)
+				{
+					nl.add(converted);
+				}
 			}
 
-			return unchanged ? this : new SeqValue(nl);
+			return nl == null ? this : new SeqValue(nl);
 		}
 		else
 		{

@@ -310,12 +310,12 @@ public class POContextStack extends Stack<POContext>
 				}
 			}
 
-			if (this.lastElement().returnsEarly())
+			if (this.getLast().returnsEarly())
 			{
 				POContext ret = this.pop();
 				this.pushAll(always);
 
-				if (!always.lastElement().returnsEarly())
+				if (!always.getLast().returnsEarly())
 				{
 					push(ret);		// Put the old return back
 				}

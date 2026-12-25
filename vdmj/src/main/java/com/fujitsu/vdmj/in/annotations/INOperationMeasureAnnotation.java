@@ -63,7 +63,7 @@ public class INOperationMeasureAnnotation extends INAnnotation
 		try
 		{
 			ctxt.threadState.setAtomic(true);
-			currentMeasure = args.firstElement().eval(ctxt).deref();	// UpdatableValue
+			currentMeasure = args.getFirst().eval(ctxt).deref();	// UpdatableValue
 		}
 		finally
 		{

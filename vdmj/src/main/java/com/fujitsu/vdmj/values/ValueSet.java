@@ -24,10 +24,10 @@
 
 package com.fujitsu.vdmj.values;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Vector;
 
 import com.fujitsu.vdmj.config.Properties;
 import com.fujitsu.vdmj.messages.InternalException;
@@ -39,11 +39,11 @@ import com.fujitsu.vdmj.util.Utils;
 
 /**
  * A set of values. Note that although this class implements a set (no duplicates)
- * it is not based on a java.util.Set&lt;Value&gt;, but rather a Vector&lt;Value&gt;. This is
+ * it is not based on a java.util.Set&lt;Value&gt;, but rather an ArrayList&lt;Value&gt;. This is
  * so that the possible orderings of set values can be enumerated when
  * performing quantifiers like "a,b,c in set {{1,2,3}, {4,5,6}}".
  */
-public class ValueSet extends Vector<Value>		// NB based on Vector
+public class ValueSet extends ArrayList<Value>		// NB based on ArrayList
 {
 	private boolean isSorted;
 
@@ -199,7 +199,7 @@ public class ValueSet extends Vector<Value>		// NB based on Vector
 		// This is a 1st order permutation, which does not take account of the possible
 		// nesting of sets or the presence of other permutable values with them (maps).
 
-		List<ValueSet> results = new Vector<ValueSet>();
+		List<ValueSet> results = new ArrayList<ValueSet>();
 		int size = size();
 
 		if (size == 0)
@@ -238,7 +238,7 @@ public class ValueSet extends Vector<Value>		// NB based on Vector
    		// normally the case, which doesn't cost us, so we sort here anyway.
    		sort();
    		
-		List<ValueSet> sets = new Vector<ValueSet>(2^size());
+		List<ValueSet> sets = new ArrayList<ValueSet>();
 
 		if (isEmpty())
 		{
