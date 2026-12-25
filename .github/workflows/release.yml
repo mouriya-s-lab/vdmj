@@ -12,6 +12,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -31,55 +35,65 @@ jobs:
           distribution: graalvm
       - run: mvn -B -ntp -Dmaven.javadoc.skip=true -DargLine=-Dvdmj.evalcache=false verify
       - run: mvn -B -ntp -Dmaven.javadoc.skip=true -DargLine=-Dvdmj.evalcache=true verify
-      - run: tar -czf classes.tar.gz */target/classes
+      - run: tar -czf classes.tar.gz ./*/target/classes
       - uses: actions/upload-artifact@v4
         with:
           name: classes
           path: classes.tar.gz
 
-  build:
+  linux:
     needs: test
     strategy:
       matrix:
         include:
-          - { os: macos-latest, target: darwin-arm64 }
           - { os: ubuntu-22.04, target: linux-x64 }
           - { os: ubuntu-22.04-arm, target: linux-arm64 }
     runs-on: ${{ matrix.os }}
-    env:
-      VERSION: ${{ needs.test.outputs.version }}
-      BINARY: ${{ github.workspace }}/dist/vdmj-${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
-      - uses: graalvm/setup-graalvm@v1
+      - uses: ./.github/actions/native
         with:
-          java-version: '25'
-          distribution: graalvm
-      - uses: actions/download-artifact@v4
+          version: ${{ needs.test.outputs.version }}
+          target: ${{ matrix.target }}
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/native
         with:
-          name: classes
-      - run: tar -xzf classes.tar.gz
-      - run: fork-features/release/native.sh "$VERSION" "$BINARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vdmj-${{ matrix.target }}
-          path: ${{ env.BINARY }}
+          version: ${{ needs.test.outputs.version }}
+          target: darwin-arm64
 
   publish:
-    needs: [test, build]
+    needs: [test, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
       VERSION: ${{ needs.test.outputs.version }}
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: vdmj-*
+          pattern: vdmj-linux-*
           path: dist
           merge-multiple: true
       - run: |
           gh release create "$VERSION" dist/vdmj-* --target "$GITHUB_SHA" --title "$VERSION" \
             --notes "Native executables of VDMJ, built from $GITHUB_SHA. No Java installation is needed. VDMJ is licensed under GPL-3.0; the source code is this tag."
+
+  # Hosted macOS machines are often unavailable, so they must not hold back a release.
+  publish-macos:
+    needs: [test, publish, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vdmj-darwin-arm64
+          path: dist
+      - run: gh release upload "$VERSION" dist/vdmj-darwin-arm64
